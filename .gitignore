@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Env / secrets — never commit real keys
+.env
+.env.local
+*.local
+
+# Build output
+frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
