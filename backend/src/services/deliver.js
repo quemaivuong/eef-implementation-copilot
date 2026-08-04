@@ -1,9 +1,9 @@
 // Deliver phase — a low-workload first-trial design.
 //
 // A leader can run this trial BEFORE committing. It is highlighted when the
-// procedural trust construct dominates the diagnostic (that leader most needs a
-// clear, low-stakes process). Grounded in retrieved evidence and entailment-
-// checked like every other generated claim.
+// procedural readiness dimension (EEF, Source D) dominates the diagnostic (that
+// leader most needs a clear, low-stakes process). Grounded in retrieved
+// evidence and entailment-checked like every other generated claim.
 
 import { getProvider, parseJsonLoose } from '../llm/index.js';
 import { query } from '../db.js';

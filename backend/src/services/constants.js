@@ -1,4 +1,13 @@
 // Shared vocabulary for the diagnostic and audit.
+//
+// Framework provenance:
+//   - technological / relational / epistemic are the three constructs of the
+//     Triadic Trust Framework (Source E).
+//   - procedural is NOT part of the Triadic Trust triad. It is an EEF
+//     implementation-readiness dimension (Source D — "A School's Guide to
+//     Implementation"): whether there is a structured-but-flexible process to
+//     trial and review the change. It is scored alongside the trust constructs
+//     and drives the Deliver low-workload-trial highlight.
 
 export const CONSTRUCTS = ['technological', 'relational', 'epistemic', 'procedural'];
 
@@ -6,7 +15,7 @@ export const CONSTRUCT_LABELS = {
   technological: 'Technological trust',
   relational: 'Relational trust',
   epistemic: 'Epistemic trust',
-  procedural: 'Procedural trust',
+  procedural: 'Procedural readiness (EEF)',
 };
 
 export const RISKS = ['cognitive_offloading', 'data_privacy', 'digital_divide'];

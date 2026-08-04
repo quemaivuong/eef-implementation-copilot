@@ -36,7 +36,7 @@ export default function Deliver({ session, deliver, setDeliver, onContinue }) {
       ) : (
         <div className={`panel ${deliver.highlight ? 'panel--highlight' : ''}`} aria-live="polite">
           {deliver.highlight ? (
-            <p className="badge">Highlighted: your procedural trust score is dominant — a clear first trial matters most for you.</p>
+            <p className="badge">Highlighted: your procedural readiness (EEF) score is dominant — a clear first trial matters most for you.</p>
           ) : null}
 
           <div className="card">
