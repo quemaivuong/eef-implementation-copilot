@@ -7,7 +7,12 @@
 
 import { getProvider } from '../llm/index.js';
 import { query, toVectorLiteral } from '../db.js';
+import { isProductClean } from './guardrail.js';
 import { NO_PRODUCT_RULE } from './constants.js';
+
+// Safe generic used if synthesis keeps slipping a product name through.
+const SUSTAIN_FALLBACK =
+  'Across these reflections, the shared lesson is that what mattered was not the technology itself but keeping the teaching mechanism, staff buy-in, and a clear way to review the change at the centre of the decision.';
 
 export async function runSustain(sessionId, reflection) {
   const text = String(reflection || '').trim();
@@ -54,7 +59,14 @@ Read the reflections and synthesise ONE shared insight that rises above them —
 
   const prompt = `This leader's reflection:\n${text}\n\nOther schools' reflections:\n${others}\n\nWrite the single rise-above insight.`;
 
-  const insight = await getProvider().chat({ system, prompt, maxTokens: 300, temperature: 0.4 });
-
-  return { ok: true, insight: insight.trim(), contributingCount: neighbours.length };
+  // Generate; if a product name slips through, regenerate once, then fall back
+  // to a safe generic — the insight shown is always product-free.
+  let insight = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    insight = (await getProvider().chat({ system, prompt, maxTokens: 300, temperature: 0.4 })).trim();
+    if (isProductClean(insight)) {
+      return { ok: true, insight, contributingCount: neighbours.length };
+    }
+  }
+  return { ok: true, insight: SUSTAIN_FALLBACK, contributingCount: neighbours.length };
 }

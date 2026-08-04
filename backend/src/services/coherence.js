@@ -44,5 +44,13 @@ export function checkCoherence(context) {
     return { ok: false, reason: 'That does not look like readable text — please rephrase.' };
   }
 
+  // Keyboard-mash detector — catches gibberish that still contains vowels
+  // (e.g. "asdfgh qwerty zxcvbn"). Real prose rarely contains these runs.
+  const KEYBOARD_RUNS = ['qwert', 'werty', 'asdf', 'sdfg', 'dfgh', 'zxcv', 'xcvb', 'cvbn', 'hjkl', 'uiop', 'tyui', 'ghjk'];
+  const mashed = words.filter((w) => KEYBOARD_RUNS.some((k) => w.includes(k))).length;
+  if (words.length >= 3 && mashed / words.length >= 0.4) {
+    return { ok: false, reason: 'That does not look like readable text — please rephrase.' };
+  }
+
   return { ok: true };
 }

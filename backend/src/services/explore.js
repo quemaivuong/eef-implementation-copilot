@@ -8,6 +8,7 @@
 import { getProvider, parseJsonLoose } from '../llm/index.js';
 import { query } from '../db.js';
 import { checkCoherence } from './coherence.js';
+import { isProductClean } from './guardrail.js';
 import { CONSTRUCTS, RISKS, NO_PRODUCT_RULE } from './constants.js';
 
 function clampScore(v) {
@@ -65,7 +66,8 @@ export async function runExplore(context) {
   for (const k of RISKS) risks[k] = clampScore(parsed?.risks?.[k]);
 
   let followups = Array.isArray(parsed?.followups) ? parsed.followups.slice(0, 2) : [];
-  followups = followups.map((q) => String(q).trim()).filter(Boolean);
+  // Drop any follow-up that names a product — never surface an unclean question.
+  followups = followups.map((q) => String(q).trim()).filter((q) => q && isProductClean(q));
 
   const diagnostic = { constructs, risks, followups };
 

@@ -85,7 +85,11 @@ eef-implementation-copilot/
 ## Constraints honoured
 
 - No pupil-level data anywhere — cohort / need-pattern language only.
-- No product names ever generated or suggested (enforced in every prompt).
+- No product names ever generated or suggested — enforced in every prompt
+  **and** by a post-generation guardrail (`backend/src/services/guardrail.js`):
+  any generated claim naming a product/vendor fails verification exactly like a
+  failed entailment (regenerate once, then hardcoded safe default), so nothing
+  naming a product reaches the user.
 - No registration/auth/login — fully open on load.
 - Accessible markup: real `<label>`s, keyboard-operable controls, visible focus.
 - Every LLM-generated evidence claim is traceable to a `source_label`.
@@ -133,6 +137,43 @@ Sustain.
 curl http://localhost:3001/api/health
 # {"ok":true,"provider":"claude"}
 ```
+
+## Tests
+
+Fast, dependency-free unit tests (Node's built-in runner) cover the pure logic —
+the coherence gate, the product-name guardrail, the dev embedding vectoriser,
+and the loose-JSON parser:
+
+```bash
+cd backend
+npm test
+```
+
+## Deploy to Vercel
+
+The repo ships a `vercel.json` so a single Vercel project serves **both** the
+static frontend and the API:
+
+- `vercel.json` builds the Vite app (`frontend/dist`) as the static output.
+- `api/index.js` is a serverless function that wraps the **same** Express app
+  used in local dev; the rewrite `/(api/*) → /api` routes all API calls to it.
+- The root `package.json` supplies the dependencies that function bundles.
+
+Steps:
+
+1. Import the repo into Vercel (no framework preset needed — `vercel.json`
+   drives the build).
+2. In **Project → Settings → Environment Variables**, set `DATABASE_URL`,
+   `LLM_PROVIDER`, and the matching key (`ANTHROPIC_API_KEY` or
+   `GEMINI_API_KEY`; `GEMINI_MODEL` / `GEMINI_EMBED_MODEL` if using Gemini).
+3. **Run migrate + seed against the production database once, from your
+   machine** (serverless build steps shouldn't own schema/seed): point a local
+   `backend/.env` at the prod `DATABASE_URL` and run `npm run migrate` then
+   `npm run seed`.
+4. Redeploy. Verify with `curl https://<your-app>/api/health`.
+
+> The frontend calls the API with same-origin relative paths (`/api/...`), so no
+> API base URL needs configuring in production.
 
 ## Switching to Gemini (production target)
 

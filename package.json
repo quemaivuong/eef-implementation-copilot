@@ -1,0 +1,15 @@
+{
+  "name": "eef-implementation-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Root manifest for Vercel: provides the dependencies the /api serverless function bundles. The backend/ and frontend/ workspaces keep their own package.json for local dev.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@google/generative-ai": "^0.21.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

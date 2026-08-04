@@ -9,6 +9,7 @@ import { getProvider, parseJsonLoose } from '../llm/index.js';
 import { query } from '../db.js';
 import { retrieveChunks } from './retrieval.js';
 import { checkEntailment, logVerification } from './verification.js';
+import { isProductClean } from './guardrail.js';
 import { CONSTRUCTS, NO_PRODUCT_RULE } from './constants.js';
 
 const DELIVER_FALLBACK = {
@@ -72,7 +73,9 @@ JSON only.`;
     const steps = Array.isArray(parsed?.steps) ? parsed.steps.map((s) => String(s).trim()).filter(Boolean) : [];
     const evidenceText = chunks.filter((c) => c.source_label === label).map((c) => c.text).join(' ');
 
-    const passed = summary && (await checkEntailment(summary, evidenceText || evidence));
+    // Must be entailed AND free of any product name (summary and every step).
+    const clean = isProductClean(summary) && steps.every(isProductClean);
+    const passed = clean && summary && (await checkEntailment(summary, evidenceText || evidence));
     await logVerification({
       sessionId,
       itemKind: 'deliver',

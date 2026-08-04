@@ -9,6 +9,7 @@
 
 import { getProvider } from '../llm/index.js';
 import { query } from '../db.js';
+import { containsProductName } from './guardrail.js';
 
 // Returns true iff the evidence supports the claim.
 export async function checkEntailment(claim, evidenceText) {
@@ -55,7 +56,14 @@ export async function verifyWithRetry({
 }) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const candidate = await generate(attempt);
-    const passed = await checkEntailment(candidate.content, candidate.evidenceText);
+
+    // An item is only shown if it is BOTH entailed by its evidence AND free of
+    // any product/vendor name. A product-name slip fails the check exactly like
+    // a failed entailment — regenerate, then fall back to a safe default.
+    const gr = containsProductName(candidate.content);
+    const entailed = gr.flagged ? false : await checkEntailment(candidate.content, candidate.evidenceText);
+    const passed = entailed && !gr.flagged;
+
     await logVerification({
       sessionId,
       itemKind,
@@ -63,6 +71,7 @@ export async function verifyWithRetry({
       sourceLabel: candidate.sourceLabel,
       attempt,
       passed,
+      detail: gr.flagged ? `Blocked by product-name guardrail: ${gr.matches.join(', ')}` : null,
     });
     if (passed) {
       return {
