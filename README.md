@@ -152,17 +152,21 @@ npm test
 ## Deploy to Vercel
 
 The repo ships a `vercel.json` so a single Vercel project serves **both** the
-static frontend and the API:
+static frontend and the API. It uses an explicit two-build setup:
 
-- `vercel.json` builds the Vite app (`frontend/dist`) as the static output.
-- `api/index.js` is a serverless function that wraps the **same** Express app
-  used in local dev; the rewrite `/(api/*) → /api` routes all API calls to it.
+- `@vercel/static-build` builds the Vite app (`frontend/package.json` →
+  `frontend/dist`) and serves it as the site root.
+- `@vercel/node` deploys `api/index.js`, a serverless function that wraps the
+  **same** Express app used in local dev. The routes send `/api/*` to that
+  function, serve real files from the filesystem, and fall everything else back
+  to `index.html`.
 - The root `package.json` supplies the dependencies that function bundles.
 
 Steps:
 
-1. Import the repo into Vercel (no framework preset needed — `vercel.json`
-   drives the build).
+1. Import the repo into Vercel. **Ensure Project → Settings → General → Root
+   Directory is empty (the repo root)** — if it points at `frontend/`, Vercel
+   won't read `vercel.json` and the API won't deploy.
 2. In **Project → Settings → Environment Variables**, set `DATABASE_URL`,
    `LLM_PROVIDER`, and the matching key (`ANTHROPIC_API_KEY` or
    `GEMINI_API_KEY`; `GEMINI_MODEL` / `GEMINI_EMBED_MODEL` if using Gemini).
