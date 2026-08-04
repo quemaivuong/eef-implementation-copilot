@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../api.js';
 import Cite from '../components/Cite.jsx';
+import { expandSources } from '../labels.js';
 
 export default function Deliver({ session, deliver, setDeliver, onContinue }) {
   const [busy, setBusy] = useState(false);
@@ -44,10 +45,10 @@ export default function Deliver({ session, deliver, setDeliver, onContinue }) {
               <span className="tag">First trial</span>
               <Cite sourceLabel={deliver.design.sourceLabel} fallbackUsed={deliver.design.fallbackUsed} />
             </div>
-            <p>{deliver.design.summary}</p>
+            <p>{expandSources(deliver.design.summary)}</p>
             {deliver.design.steps?.length ? (
               <ol className="steps">
-                {deliver.design.steps.map((s, i) => <li key={i}>{s}</li>)}
+                {deliver.design.steps.map((s, i) => <li key={i}>{expandSources(s)}</li>)}
               </ol>
             ) : null}
           </div>

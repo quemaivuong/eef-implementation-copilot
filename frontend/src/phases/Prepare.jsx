@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../api.js';
 import Cite from '../components/Cite.jsx';
-import { CONSTRUCT_LABELS } from '../labels.js';
+import { CONSTRUCT_LABELS, expandSources } from '../labels.js';
 
 export default function Prepare({ session, audit, setAudit, onContinue }) {
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export default function Prepare({ session, audit, setAudit, onContinue }) {
                   <span className="tag">{CONSTRUCT_LABELS[a.construct] || a.construct}</span>
                   <Cite sourceLabel={a.sourceLabel} fallbackUsed={a.fallbackUsed} />
                 </div>
-                <p>{a.content}</p>
+                <p>{expandSources(a.content)}</p>
               </li>
             ))}
           </ol>
@@ -63,7 +63,7 @@ export default function Prepare({ session, audit, setAudit, onContinue }) {
                     <span className="tag tag--risk">{r.riskLabel}</span>
                     <Cite sourceLabel={r.sourceLabel} fallbackUsed={r.fallbackUsed} />
                   </div>
-                  <p>{r.content}</p>
+                  <p>{expandSources(r.content)}</p>
                 </li>
               ))}
             </ul>

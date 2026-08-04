@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { api } from '../api.js';
+import { expandSources } from '../labels.js';
 
 export default function Sustain({ session, sustain, setSustain }) {
   const [reflection, setReflection] = useState('');
@@ -44,7 +45,7 @@ export default function Sustain({ session, sustain, setSustain }) {
       {sustain ? (
         <div className="panel" aria-live="polite">
           <h3>Shared “rise-above” insight</h3>
-          <blockquote className="insight">{sustain.insight}</blockquote>
+          <blockquote className="insight">{expandSources(sustain.insight)}</blockquote>
           <p className="muted">
             {sustain.contributingCount > 0
               ? `Synthesised with ${sustain.contributingCount} similar reflection${sustain.contributingCount === 1 ? '' : 's'} from other schools.`

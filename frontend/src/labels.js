@@ -23,4 +23,43 @@ export const RISK_LABELS = {
   digital_divide: 'Digital divide',
 };
 
+// Evidence source names (A–F). Short names are shown on citation chips and in
+// place of "Source X" in generated text; full names are used as tooltips.
+export const SOURCE_NAMES = {
+  A: 'Haßler et al. (2025)',
+  B: 'DfE product safety expectations',
+  C: 'EDSAFE SAFE Framework',
+  D: 'EEF Implementation Guide',
+  E: 'Triadic Trust Framework',
+  F: 'EEF Teaching & Learning Toolkit',
+};
+
+export const SOURCE_FULL = {
+  A: 'Haßler et al. (2025), EdTech Evidence Review (DfE)',
+  B: 'DfE — Generative AI: product safety expectations',
+  C: 'EDSAFE AI — SAFE Benchmarks Framework',
+  D: 'EEF — A School’s Guide to Implementation (2024)',
+  E: 'Triadic Trust Framework',
+  F: 'EEF Teaching & Learning Toolkit',
+};
+
+export function sourceName(label) {
+  return SOURCE_NAMES[label] || (label ? `Source ${label}` : '');
+}
+
+// Replace inline "Source X" references the model sometimes writes into generated
+// text — including comma lists like "Source F, D" — with the real source names.
+export function expandSources(text) {
+  if (!text) return text;
+  return String(text).replace(
+    /Sources?\s+([A-F](?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)[A-F])*)/g,
+    (_m, group) =>
+      group
+        .split(/\s*,\s*|\s+and\s+/)
+        .filter(Boolean)
+        .map((l) => SOURCE_NAMES[l] || `Source ${l}`)
+        .join(', '),
+  );
+}
+
 export const PHASES = ['Explore', 'Prepare', 'Deliver', 'Sustain'];
