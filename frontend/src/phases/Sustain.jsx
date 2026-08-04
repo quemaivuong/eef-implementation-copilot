@@ -51,6 +51,14 @@ export default function Sustain({ session, sustain, setSustain }) {
               ? `Synthesised with ${sustain.contributingCount} similar reflection${sustain.contributingCount === 1 ? '' : 's'} from other schools.`
               : 'This will grow richer as more schools contribute.'}
           </p>
+          {sustain.contributors?.length ? (
+            <p className="muted contributors">
+              Drawing on reflections from:{' '}
+              {sustain.contributors.map((c, i) => (
+                <span key={i} className="cite">{c}</span>
+              ))}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </section>

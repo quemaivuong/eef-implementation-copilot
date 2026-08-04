@@ -34,8 +34,9 @@ eef-implementation-copilot/
   swaps **Gemini** (production target) for **Claude** (local dev). No vendor is
   hardcoded into the phase logic.
 - **Database** — Supabase (Postgres) with `pgvector`. Tables: `evidence_chunks`,
-  `sessions`, `checklist_items` (backs both action plan and risk register), plus
-  a `checklist_verification_log` audit table.
+  `sessions`, `checklist_items` (backs both action plan and risk register),
+  a `checklist_verification_log` audit table, and `community_reflections` (the
+  anonymised peer reflections the Sustain "rise-above" draws on).
 
 ## The flow
 
@@ -79,8 +80,11 @@ eef-implementation-copilot/
 4. **Deliver** — a low-workload first-trial design a leader can run before
    committing (highlighted when the procedural construct dominates).
 5. **Sustain** — a leader shares a short reflection; the 2–3 most similar entries
-   from other schools are retrieved and synthesised into one "rise-above" shared
-   insight (a Knowledge Building move).
+   from other schools — drawn from a curated, anonymised `community_reflections`
+   set (seeded from `db/community_data.js`, spanning the four constructs and
+   three risks) plus any real prior sessions — are retrieved and synthesised into
+   one "rise-above" shared insight (a Knowledge Building move). Contributors are
+   shown by role and school type, never by name.
 
 ## Constraints honoured
 

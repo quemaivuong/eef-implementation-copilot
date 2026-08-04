@@ -144,6 +144,8 @@ ol.cards { counter-reset: card; }
   background: #eef4f9; border-radius: 0 8px 8px 0; font-size: 1.05rem;
 }
 
+.contributors { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
 .footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .footer p { color: var(--muted); font-size: .85rem; margin: 0; max-width: 70ch; }
 
