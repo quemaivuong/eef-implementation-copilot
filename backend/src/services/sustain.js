@@ -1,9 +1,10 @@
 // Sustain phase — a Knowledge Building "rise-above" move.
 //
 // The leader shares a short reflection. We embed and store it, retrieve the 2–3
-// most similar reflections from OTHER schools' sessions, and synthesise them
-// into ONE shared insight that rises above the individual accounts — a higher-
-// level idea none of them stated alone.
+// most similar reflections from OTHER schools — drawing on both the curated
+// community set (community_reflections, anonymised by role/school type) and any
+// real prior sessions — and synthesise them into ONE shared insight that rises
+// above the individual accounts.
 
 import { getProvider } from '../llm/index.js';
 import { query, toVectorLiteral } from '../db.js';
@@ -13,6 +14,43 @@ import { NO_PRODUCT_RULE } from './constants.js';
 // Safe generic used if synthesis keeps slipping a product name through.
 const SUSTAIN_FALLBACK =
   'Across these reflections, the shared lesson is that what mattered was not the technology itself but keeping the teaching mechanism, staff buy-in, and a clear way to review the change at the centre of the decision.';
+
+// Retrieve the top-k most similar reflections from the community set + other
+// sessions. Falls back to sessions-only if the community table isn't present
+// yet (migration 002 not run), so Sustain never hard-fails on it.
+async function retrieveNeighbours(literal, sessionId, k = 3) {
+  try {
+    const { rows } = await query(
+      `select reflection, author_tag, similarity from (
+         select reflection, author_tag,
+                1 - (embedding <=> $1::vector) as similarity
+           from community_reflections
+          where embedding is not null
+         union all
+         select reflection, null::text as author_tag,
+                1 - (reflection_embedding <=> $1::vector) as similarity
+           from sessions
+          where id <> $2 and reflection is not null and reflection_embedding is not null
+       ) t
+       order by similarity desc
+       limit $3`,
+      [literal, sessionId, k],
+    );
+    return rows;
+  } catch (err) {
+    // Likely: community_reflections table not created yet — fall back cleanly.
+    const { rows } = await query(
+      `select reflection, null::text as author_tag,
+              1 - (reflection_embedding <=> $1::vector) as similarity
+         from sessions
+        where id <> $2 and reflection is not null and reflection_embedding is not null
+        order by reflection_embedding <=> $1::vector
+        limit $3`,
+      [literal, sessionId, k],
+    );
+    return rows;
+  }
+}
 
 export async function runSustain(sessionId, reflection) {
   const text = String(reflection || '').trim();
@@ -28,18 +66,8 @@ export async function runSustain(sessionId, reflection) {
     [text, literal, sessionId],
   );
 
-  // 2–3 most similar reflections from OTHER sessions.
-  const { rows: neighbours } = await query(
-    `select reflection,
-            1 - (reflection_embedding <=> $1::vector) as similarity
-       from sessions
-      where id <> $2
-        and reflection is not null
-        and reflection_embedding is not null
-      order by reflection_embedding <=> $1::vector
-      limit 3`,
-    [literal, sessionId],
-  );
+  // 2–3 most similar reflections from the community set + other sessions.
+  const neighbours = await retrieveNeighbours(literal, sessionId, 3);
 
   if (!neighbours.length) {
     return {
@@ -47,10 +75,14 @@ export async function runSustain(sessionId, reflection) {
       insight:
         'Yours is the first reflection in the shared record. As other schools add theirs, a shared "rise-above" insight will be synthesised here.',
       contributingCount: 0,
+      contributors: [],
     };
   }
 
-  const others = neighbours.map((n, i) => `Reflection ${i + 1}: ${n.reflection}`).join('\n');
+  const others = neighbours
+    .map((n, i) => `Reflection ${i + 1}${n.author_tag ? ` (${n.author_tag})` : ''}: ${n.reflection}`)
+    .join('\n');
+  const contributors = [...new Set(neighbours.map((n) => n.author_tag).filter(Boolean))];
 
   const system = `You are facilitating a Knowledge Building "rise-above" among school leaders.
 ${NO_PRODUCT_RULE}
@@ -65,8 +97,8 @@ Read the reflections and synthesise ONE shared insight that rises above them —
   for (let attempt = 1; attempt <= 2; attempt++) {
     insight = (await getProvider().chat({ system, prompt, maxTokens: 300, temperature: 0.4 })).trim();
     if (isProductClean(insight)) {
-      return { ok: true, insight, contributingCount: neighbours.length };
+      return { ok: true, insight, contributingCount: neighbours.length, contributors };
     }
   }
-  return { ok: true, insight: SUSTAIN_FALLBACK, contributingCount: neighbours.length };
+  return { ok: true, insight: SUSTAIN_FALLBACK, contributingCount: neighbours.length, contributors };
 }
